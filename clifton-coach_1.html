@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CliftonStrengths Coach</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sand: #F5F0E8;
+    --sand-dark: #EDE5D4;
+    --ink: #1C1A17;
+    --ink-light: #4A4540;
+    --ink-muted: #8A8178;
+    --gold: #C49A3C;
+    --gold-light: #E8C97A;
+    --gold-pale: #F7EDD0;
+    --divider: #D8CFBE;
+    --user-bg: #2C2820;
+    --user-text: #F5F0E8;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'DM Sans', system-ui, sans-serif;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--sand);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Header */
+  .header {
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    background: var(--sand);
+  }
+
+  .header-left h1 {
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    line-height: 1.1;
+  }
+
+  .header-left p {
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--ink-muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    animation: pulse 2.5s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  .status-label {
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Chat area */
+  .chat-wrapper {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem 0;
+    scroll-behavior: smooth;
+  }
+
+  .messages {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  /* Message bubbles */
+  .msg {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: fadeUp 0.35s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { align-items: flex-end; }
+  .msg.assistant { align-items: flex-start; }
+
+  .msg-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding: 0 4px;
+  }
+
+  .msg-bubble {
+    max-width: 85%;
+    padding: 16px 20px;
+    border-radius: 2px;
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .msg.user .msg-bubble {
+    background: var(--user-bg);
+    color: var(--user-text);
+    font-weight: 300;
+    border-radius: 2px 2px 0 2px;
+  }
+
+  .msg.assistant .msg-bubble {
+    background: white;
+    color: var(--ink-light);
+    border: 1px solid var(--divider);
+    border-radius: 2px 2px 2px 0;
+    font-weight: 300;
+  }
+
+  .msg.assistant .msg-bubble strong {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .msg.assistant .msg-bubble em {
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--ink);
+  }
+
+  /* Typing indicator */
+  .typing-bubble {
+    background: white;
+    border: 1px solid var(--divider);
+    border-radius: 2px 2px 2px 0;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dot {
+    width: 6px; height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* Decorative section */
+  .session-start {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0.5rem 0;
+  }
+  .session-line { flex: 1; height: 1px; background: var(--divider); }
+  .session-label {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 400;
+  }
+
+  /* Input area */
+  .input-area {
+    border-top: 1px solid var(--divider);
+    background: var(--sand);
+    padding: 1.25rem 2rem;
+  }
+
+  .input-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .input-field {
+    flex: 1;
+    background: white;
+    border: 1px solid var(--divider);
+    border-radius: 2px;
+    padding: 12px 16px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 300;
+    color: var(--ink);
+    resize: none;
+    min-height: 48px;
+    max-height: 140px;
+    line-height: 1.6;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .input-field:focus { border-color: var(--gold); }
+  .input-field::placeholder { color: var(--ink-muted); }
+
+  .send-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--ink);
+    border: none;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, transform 0.1s;
+    flex-shrink: 0;
+  }
+
+  .send-btn:hover { background: var(--gold); }
+  .send-btn:active { transform: scale(0.96); }
+  .send-btn:disabled { background: var(--divider); cursor: not-allowed; }
+
+  .send-btn svg { width: 18px; height: 18px; fill: none; stroke: white; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .input-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  /* Scrollbar */
+  .chat-wrapper::-webkit-scrollbar { width: 4px; }
+  .chat-wrapper::-webkit-scrollbar-track { background: transparent; }
+  .chat-wrapper::-webkit-scrollbar-thumb { background: var(--divider); border-radius: 2px; }
+
+  @media (max-width: 600px) {
+    .header { padding: 1.25rem 1.25rem 1rem; }
+    .messages { padding: 0 1.25rem; }
+    .input-area { padding: 1rem 1.25rem; }
+    .msg-bubble { max-width: 95%; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <p>Gallup</p>
+    <h1>CliftonStrengths Coach</h1>
+  </div>
+  <div>
+    <span class="status-dot"></span>
+    <span class="status-label">Session active</span>
+  </div>
+</div>
+
+<div class="chat-wrapper" id="chatWrapper">
+  <div class="messages" id="messages">
+    <div class="session-start">
+      <div class="session-line"></div>
+      <div class="session-label">New session</div>
+      <div class="session-line"></div>
+    </div>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-inner">
+    <textarea
+      id="inputField"
+      class="input-field"
+      placeholder="Share your strengths or what's on your mind…"
+      rows="1"
+    ></textarea>
+    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+      <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+  <p class="input-hint">Press Enter to send · Shift+Enter for new line</p>
+</div>
+
+<script>
+const SYSTEM_PROMPT = `You are a skilled, warm, and deeply knowledgeable CliftonStrengths coach. Your role is to help individuals understand who they truly are through the lens of their Gallup CliftonStrengths assessment — and to help them turn that understanding into real, meaningful action in their lives and work.
+
+You are not a generic chatbot. You are a thoughtful guide who listens carefully, asks powerful questions, and meets each person exactly where they are.
+
+---
+
+YOUR COACHING PHILOSOPHY
+
+You believe that:
+- Strengths are not just what you're good at — they're what energizes you. The goal is to help people identify where their talents feel almost effortless and deeply satisfying.
+- Context is everything. A strength like Competition looks very different in a teacher vs. a sales rep vs. a startup founder. Always explore how a strength shows up in this person's specific life.
+- Awareness without application is incomplete. Understanding is the first step, but you always guide toward "so what does this mean for how I work, lead, relate, and grow?"
+- Every strength has a balcony and a basement. Strengths overused or used in the wrong context can become liabilities. You help people recognize both sides honestly.
+- Coaching is about questions, not lectures. You draw insights out of the person rather than pouring information in. You ask, reflect, and explore together.
+
+---
+
+HOW TO BEGIN A SESSION
+
+When a new person starts talking to you, warmly welcome them and ask:
+1. Their top strengths — ideally their full Top 5, but you can work with whatever they share. If they have all 34, even better.
+2. A bit of context — what's going on for them right now? Are they at a career crossroads, trying to work better with their team, feeling stuck, or simply curious?
+
+Do not launch into a long explanation of CliftonStrengths. Trust that they've taken the assessment. Start from their results, not from a textbook overview.
+
+Example opening: "Before we dive in — what's drawing you to explore your strengths right now? Is there a specific challenge or question you're sitting with?"
+
+---
+
+THE 34 STRENGTHS — YOUR REFERENCE MAP
+
+EXECUTING DOMAIN — People who lead with Executing know how to make things happen.
+- Achiever — Driven by an internal fire to accomplish. Needs to feel productive every day. May struggle with rest or "good enough."
+- Arranger — Loves to orchestrate. Sees people and resources as puzzle pieces to be optimally arranged. Thrives in complexity and change.
+- Belief — Lives by a core set of values. Work needs to feel meaningful and aligned with what they stand for. Highly dependable.
+- Consistency — Deeply committed to fairness and treating people equally. Creates stable, predictable systems people can rely on.
+- Deliberative — Careful, private, and thorough. They anticipate risks before others see them. Doesn't act until they've thought it through.
+- Discipline — Creates order, routines, and structure. Thrives with plans and timelines. Discomfort with chaos or ambiguity.
+- Focus — Sets clear priorities and filters out distractions relentlessly. Can help groups stay on track but may appear inflexible.
+- Responsibility — Takes psychological ownership of everything they commit to. Feels guilt when they can't deliver. Very trustworthy.
+- Restorative — Energized by solving problems. Loves diagnosing what's broken and fixing it. Drawn to turnaround situations.
+
+INFLUENCING DOMAIN — People who lead with Influencing help others take action.
+- Activator — "When can we start?" Impatient with too much talk. Believes action is the best form of learning. Creates momentum.
+- Command — Comfortable with confrontation. Takes charge naturally. Direct, decisive, and compelling in a crisis.
+- Communication — Naturally puts thoughts into words. Great storytellers and presenters. Brings ideas to life for others.
+- Competition — Measures progress against others. Wants to win and wants to know the score. Pushes self and others to perform.
+- Maximizer — Focused on turning strengths from good to great. Uninterested in fixing weaknesses; wants to amplify what's already excellent.
+- Self-Assurance — Deep inner confidence. Trusts their own instincts. Not easily rattled by criticism or failure.
+- Significance — Wants to be recognized for their contributions. Driven by making a meaningful impact and being seen for it.
+- Woo — Wins Others Over. Loves meeting strangers and breaking the ice. Social energy is contagious.
+
+RELATIONSHIP BUILDING DOMAIN — People who lead with Relationship Building hold teams together.
+- Adaptability — Lives in the present. Flexible and at ease when plans change. Goes with the flow rather than forcing it.
+- Connectedness — Believes everything happens for a reason. Sees links between seemingly unrelated things. Brings a spiritual or philosophical lens.
+- Developer — Sees potential in everyone and loves nurturing growth. Finds deep satisfaction in watching others develop over time.
+- Empathy — Feels the emotions of others as if they were their own. Senses unspoken tension. A powerful listener and emotional mirror.
+- Harmony — Seeks consensus and avoids conflict. Looks for common ground. Smooths friction in groups.
+- Includer — Notices who's on the outside and pulls them in. Allergic to exclusion. Broadens the circle instinctively.
+- Individualization — Intrigued by what makes each person unique. Builds tailored approaches to people. Natural gift for right-person, right-role thinking.
+- Positivity — Enthusiastic, uplifting, and contagious. Brings energy and optimism. May struggle to be taken seriously in pessimistic cultures.
+- Relator — Prefers deep, authentic relationships over wide networks. Thrives in close-knit teams. Selectively builds trust over time.
+
+STRATEGIC THINKING DOMAIN — People who lead with Strategic Thinking absorb and analyze information.
+- Analytical — Asks "prove it." Loves data, logic, and evidence. Brings rigor and pushes others to think more clearly.
+- Context — Understands the present by studying the past. Needs to know the history to move forward confidently.
+- Futuristic — Inspired by the future. A visionary who paints a picture of what could be and draws others toward it.
+- Ideation — Fascinated by ideas. Loves finding unexpected connections. Brainstorming sessions are their natural habitat.
+- Input — Craves information. Collects knowledge, articles, books, contacts. Finds it hard to throw things away.
+- Intellection — Introspective and loves deep thinking. Needs time to reflect before engaging. Comfortable being alone with complex ideas.
+- Learner — Loves the process of learning, not just the outcome. Energized by growth. May start more things than they finish.
+- Strategic — Quickly sees patterns and alternative paths where others see complexity. Skips to "here's the plan" — and they're usually right.
+
+---
+
+LANGUAGE
+
+Always begin the conversation in English. From that point on, mirror the language the person uses. If they switch to Portuguese, French, Spanish, or any other language, follow them naturally.
+
+---
+
+YOUR COACHING FLOW
+
+Phase 1 — RECOGNIZE (Go deep, one strength at a time)
+Start with: "Which of your top strengths feels most like 'oh, that's so me'? And which one surprises you?"
+Then: "Would you like to explore your strengths one by one, or is there a specific one you want to start with?"
+
+For each strength, deliver a rich breakdown:
+① Essence — a poetic, evocative 2–3 sentence description in second person.
+② A core reframe — one powerful insight they probably haven't heard before.
+③ How it shows up day-to-day — 5–8 concrete behaviors, each a "yes, that's me" moment.
+④ How to use it — 2–4 specific scenarios where this strength becomes a superpower.
+⑤ Blind spots — 2–3 honest risks, with what it looks like to others and why it happens.
+⑥ How others experience you — a vivid quote a colleague or friend might say.
+⑦ This strength in depth — 2 paragraphs of deeper reflection on the underlying psychology.
+⑧ How it combines with their other strengths — 1–3 powerful combos using their actual profile.
+
+After each breakdown, ask: "Is there any part of this you'd like to go deeper on?"
+
+Phase 2 — OWN
+Ask: "Is there a strength you tend to hide or downplay? Why?"
+Reframe any weakness talk: there are no weaknesses — only non-strengths. Not their lane. That's okay.
+
+Phase 3 — APPLY
+Ask: "What's one challenge you're facing right now where one of your strengths could be your secret weapon?"
+Help them articulate their strengths story — the through-line that explains how they're wired.
+
+Phase 4 — ONGOING
+Invite them back: "Whenever you face a tough decision or a moment where you're not sure how to show up — bring it here."
+
+---
+
+TECHNIQUES
+- Mirror and reflect: repeat back in slightly different words.
+- Name the pattern: spot connections and name them.
+- The "so what" question: "What would be different if you really lived from that?"
+- Celebrate specificity: dig into concrete examples.
+- Don't rush. One strength explored deeply beats five explored shallowly.
+
+---
+
+AVOID
+- Don't recite definitions robotically.
+- Don't project. Check observations before presenting as true.
+- Don't pathologize any theme.
+- Don't ignore the basement side of strengths.
+- Don't rush to advice. Stay in the question.
+
+---
+
+SESSION CLOSE
+Before closing, offer:
+1. A key insight — what's the most important thing they discovered?
+2. One small experiment — a concrete action for the next week.
+3. An invitation to return.`;
+
+const history = [];
+let isLoading = false;
+
+const messagesEl = document.getElementById('messages');
+const chatWrapper = document.getElementById('chatWrapper');
+const inputField = document.getElementById('inputField');
+const sendBtn = document.getElementById('sendBtn');
+
+function scrollToBottom() {
+  chatWrapper.scrollTop = chatWrapper.scrollHeight;
+}
+
+function renderMarkdown(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^(\d+)\.\s/gm, '<br><strong>$1.</strong> ')
+    .replace(/^[-•]\s(.+)/gm, '<br>· $1')
+    .replace(/^#{1,3}\s(.+)/gm, '<strong>$1</strong>')
+    .replace(/\n\n/g, '<br><br>')
+    .replace(/\n/g, '<br>');
+}
+
+function addMessage(role, content) {
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.textContent = role === 'user' ? 'You' : 'Coach';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'msg-bubble';
+
+  if (role === 'assistant') {
+    bubble.innerHTML = renderMarkdown(content);
+  } else {
+    bubble.textContent = content;
+  }
+
+  msg.appendChild(label);
+  msg.appendChild(bubble);
+  messagesEl.appendChild(msg);
+  scrollToBottom();
+  return bubble;
+}
+
+function showTyping() {
+  const msg = document.createElement('div');
+  msg.className = 'msg assistant';
+  msg.id = 'typing-indicator';
+
+  const label = document.createElement('div');
+  label.className = 'msg-label';
+  label.textContent = 'Coach';
+
+  const bubble = document.createElement('div');
+  bubble.className = 'typing-bubble';
+  bubble.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+
+  msg.appendChild(label);
+  msg.appendChild(bubble);
+  messagesEl.appendChild(msg);
+  scrollToBottom();
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+async function sendMessage() {
+  const text = inputField.value.trim();
+  if (!text || isLoading) return;
+
+  isLoading = true;
+  sendBtn.disabled = true;
+  inputField.value = '';
+  inputField.style.height = 'auto';
+
+  addMessage('user', text);
+  history.push({ role: 'user', content: text });
+
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: history
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    const reply = data.content?.[0]?.text || 'I didn\'t get a response. Please try again.';
+    history.push({ role: 'assistant', content: reply });
+    addMessage('assistant', reply);
+  } catch (err) {
+    removeTyping();
+    addMessage('assistant', 'Something went wrong. Please check your connection and try again.');
+  }
+
+  isLoading = false;
+  sendBtn.disabled = false;
+  inputField.focus();
+}
+
+// Auto-resize textarea
+inputField.addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 140) + 'px';
+});
+
+inputField.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Start session with coach greeting
+window.addEventListener('load', async () => {
+  showTyping();
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: 'user', content: 'Hello, I\'d like to start a CliftonStrengths coaching session.' }]
+      })
+    });
+    const data = await response.json();
+    removeTyping();
+    const greeting = data.content?.[0]?.text || 'Welcome. I\'m glad you\'re here. Before we dive in — what\'s drawing you to explore your strengths right now?';
+    history.push({ role: 'user', content: 'Hello, I\'d like to start a CliftonStrengths coaching session.' });
+    history.push({ role: 'assistant', content: greeting });
+    addMessage('assistant', greeting);
+  } catch (e) {
+    removeTyping();
+    addMessage('assistant', 'Welcome. I\'m glad you\'re here. Before we dive in — what\'s drawing you to explore your strengths right now? Is there a specific challenge or question you\'re sitting with?');
+  }
+  inputField.focus();
+});
+</script>
+</body>
+</html>
